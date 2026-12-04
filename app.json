@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.johnarelop.styleapp",
-      "versionCode": 11,
+      "versionCode": 12,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#000000"
