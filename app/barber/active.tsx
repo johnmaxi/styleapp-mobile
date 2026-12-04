@@ -15,6 +15,7 @@ import {
   Modal,
   ScrollView,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -83,6 +84,19 @@ export default function BarberActive() {
   const [routeCoords, setRouteCoords] = useState<LatLng[]>([]);
   const [loadingRoute, setLoadingRoute] = useState(false);
   const [paymentModal, setPaymentModal] = useState(false);
+
+  // ── Estado del modal de calificación al cliente ───────────────────────
+  const [showRatingModal, setShowRatingModal] = useState(false);
+  const [ratingStars, setRatingStars] = useState(5);
+  const [ratingComment, setRatingComment] = useState("");
+  const [ratingSubmitted, setRatingSubmitted] = useState(false);
+  const [ratingLoading, setRatingLoading] = useState(false);
+  // serviceId y clientId capturados al momento de completar
+  const pendingRatingRef = useRef<{
+    serviceId: number;
+    clientId: number;
+    clientName: string;
+  } | null>(null);
 
   const locationSub = useRef<Location.LocationSubscription | null>(null);
   const mapRef = useRef<MapView>(null);
@@ -294,22 +308,51 @@ export default function BarberActive() {
     }
   };
 
-  // ── Navegar a calificar ───────────────────────────────────────────────
-  const goToRating = (
-    clientId: number,
-    serviceId: number,
-    clientName: string,
-  ) => {
-    setTimeout(() => {
-      try {
-        const ratingPath = `/rating?service_request_id=${serviceId}&rated_id=${clientId}&rated_name=${encodeURIComponent(clientName)}&redirect=/barber/home`;
-        router.push(ratingPath as any);
-      } catch {
-        try {
+  // ── Enviar calificación al cliente ────────────────────────────────────
+  const handleSubmitRating = async () => {
+    const pending = pendingRatingRef.current;
+    if (!pending) return;
+    setRatingLoading(true);
+    try {
+      await api.post("/ratings", {
+        service_request_id: pending.serviceId,
+        rated_id: pending.clientId,
+        stars: ratingStars,
+        comment: ratingComment.trim() || null,
+      });
+      setRatingSubmitted(true);
+      setTimeout(() => {
+        if (isMounted.current) {
+          setShowRatingModal(false);
           router.replace("/barber/home");
-        } catch {}
-      }
-    }, 500);
+        }
+      }, 1500);
+    } catch (err: any) {
+      Alert.alert(
+        "Error",
+        err?.response?.data?.error || "No se pudo enviar la calificación",
+      );
+    } finally {
+      if (isMounted.current) setRatingLoading(false);
+    }
+  };
+
+  const handleSkipRating = () => {
+    Alert.alert(
+      "¿Omitir calificación?",
+      "La calificación ayuda a mantener la calidad del servicio. ¿Seguro que deseas omitirla?",
+      [
+        { text: "Calificar", style: "cancel" },
+        {
+          text: "Omitir",
+          style: "destructive",
+          onPress: () => {
+            setShowRatingModal(false);
+            setTimeout(() => router.replace("/barber/home"), 200);
+          },
+        },
+      ],
+    );
   };
 
   const handleFinalize = async (paymentConfirmed: boolean) => {
@@ -331,6 +374,15 @@ export default function BarberActive() {
           res.data.client_id || requestRef.current?.client_id || null;
         const finalClientName = clientInfoRef.current?.name || "el cliente";
 
+        // Guardar datos para el modal de calificación
+        if (finalClientId) {
+          pendingRatingRef.current = {
+            serviceId,
+            clientId: finalClientId,
+            clientName: finalClientName,
+          };
+        }
+
         Alert.alert(
           "✅ Servicio finalizado",
           `Pago: ${PAYMENT_LABELS[payment_method] || payment_method}\n` +
@@ -339,19 +391,15 @@ export default function BarberActive() {
             `Comisión app (15%): $${Number(commission_amt).toLocaleString("es-CO")}`,
           [
             {
-              text: "Calificar cliente",
+              text: "Continuar",
               onPress: () => {
-                if (!finalClientId) {
+                // Mostrar modal de calificación si hay cliente
+                if (finalClientId && isMounted.current) {
+                  setTimeout(() => setShowRatingModal(true), 400);
+                } else {
                   setTimeout(() => router.replace("/barber/home"), 200);
-                  return;
                 }
-                goToRating(finalClientId, serviceId, finalClientName);
               },
-            },
-            {
-              text: "Ir al inicio",
-              onPress: () =>
-                setTimeout(() => router.replace("/barber/home"), 200),
             },
           ],
         );
@@ -451,6 +499,9 @@ export default function BarberActive() {
       ? { ...clientCoords, latitudeDelta: 0.015, longitudeDelta: 0.015 }
       : null;
 
+  const pendingClientName =
+    pendingRatingRef.current?.clientName || "el cliente";
+
   return (
     <ScrollView
       contentContainerStyle={{
@@ -458,6 +509,155 @@ export default function BarberActive() {
         paddingBottom: 40,
       }}
     >
+      {/* ── MODAL CALIFICACIÓN AL CLIENTE ── */}
+      <Modal visible={showRatingModal} transparent animationType="slide">
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "flex-end",
+            backgroundColor: "#00000099",
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: "#111",
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              padding: 28,
+              gap: 16,
+            }}
+          >
+            {ratingSubmitted ? (
+              <View
+                style={{ alignItems: "center", paddingVertical: 20, gap: 12 }}
+              >
+                <Text style={{ fontSize: 48 }}>⭐</Text>
+                <Text
+                  style={{
+                    color: "#D4AF37",
+                    fontWeight: "900",
+                    fontSize: 20,
+                    textAlign: "center",
+                  }}
+                >
+                  ¡Calificación enviada!
+                </Text>
+                <Text style={{ color: "#aaa", textAlign: "center" }}>
+                  Gracias por calificar a {pendingClientName}
+                </Text>
+              </View>
+            ) : (
+              <>
+                <Text
+                  style={{
+                    color: "#fff",
+                    fontWeight: "900",
+                    fontSize: 20,
+                    textAlign: "center",
+                  }}
+                >
+                  ¿Cómo estuvo {pendingClientName}?
+                </Text>
+                <Text
+                  style={{ color: "#aaa", textAlign: "center", fontSize: 14 }}
+                >
+                  Tu calificación ayuda a mantener la calidad de la comunidad
+                </Text>
+
+                {/* Estrellas */}
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "center",
+                    gap: 8,
+                  }}
+                >
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <TouchableOpacity
+                      key={star}
+                      onPress={() => setRatingStars(star)}
+                      style={{ padding: 4 }}
+                    >
+                      <Text style={{ fontSize: 36 }}>
+                        {star <= ratingStars ? "⭐" : "☆"}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text
+                  style={{
+                    color: "#D4AF37",
+                    textAlign: "center",
+                    fontWeight: "700",
+                  }}
+                >
+                  {ratingStars === 1
+                    ? "Muy malo"
+                    : ratingStars === 2
+                      ? "Malo"
+                      : ratingStars === 3
+                        ? "Regular"
+                        : ratingStars === 4
+                          ? "Bueno"
+                          : "Excelente"}
+                </Text>
+
+                {/* Comentario opcional */}
+                <TextInput
+                  value={ratingComment}
+                  onChangeText={setRatingComment}
+                  placeholder="Comentario opcional..."
+                  placeholderTextColor="#555"
+                  multiline
+                  numberOfLines={3}
+                  style={{
+                    backgroundColor: "#1a1a1a",
+                    borderRadius: 10,
+                    padding: 12,
+                    color: "#fff",
+                    borderWidth: 1,
+                    borderColor: "#333",
+                    textAlignVertical: "top",
+                    minHeight: 70,
+                  }}
+                />
+
+                {/* Botón enviar */}
+                <TouchableOpacity
+                  onPress={handleSubmitRating}
+                  disabled={ratingLoading}
+                  style={{
+                    backgroundColor: "#D4AF37",
+                    padding: 16,
+                    borderRadius: 12,
+                    alignItems: "center",
+                  }}
+                >
+                  <Text
+                    style={{ color: "#000", fontWeight: "900", fontSize: 16 }}
+                  >
+                    {ratingLoading
+                      ? "Enviando..."
+                      : `⭐ Calificar con ${ratingStars} estrella${ratingStars !== 1 ? "s" : ""}`}
+                  </Text>
+                </TouchableOpacity>
+
+                {/* Omitir */}
+                <TouchableOpacity
+                  onPress={handleSkipRating}
+                  style={{ alignItems: "center", paddingVertical: 8 }}
+                >
+                  <Text style={{ color: "#666", fontSize: 14 }}>
+                    Omitir por ahora
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
+
       {/* ── MODAL PAGO ── */}
       <Modal visible={paymentModal} transparent animationType="slide">
         <View
