@@ -22,7 +22,7 @@ export async function getRouteCoords(
       },
     });
 
-    const coords: LatLng[] = Array.isArray(res.data) ? res.data : [];
+    const coords: LatLng[] = Array.isArray(res.data?.data) ? res.data.data : [];
     if (coords.length > 1) return coords;
 
     console.log("Directions: respuesta sin ruta", res.data);
