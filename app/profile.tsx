@@ -15,20 +15,45 @@ import { getPalette } from "../utils/palette";
 
 type Request = { status?: string; price?: number };
 
+type Summary = {
+  total: number;
+  completed: number;
+  open: number;
+  accepted: number;
+  spent: number;
+};
+
+const PROFESSIONAL_ROLES = ["barber", "estilista", "quiropodologo"];
+
 export default function ProfileScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [requests, setRequests] = useState<Request[]>([]);
   const [profileData, setProfileData] = useState<any>(null);
+  const [proStats, setProStats] = useState<Summary | null>(null);
 
   const palette = getPalette(user?.gender);
+  const isProfessional = PROFESSIONAL_ROLES.includes(user?.role ?? "");
 
   useEffect(() => {
     (async () => {
       try {
         const profileRes = await api.get(`/usuarios/me/${user?.id}`);
         setProfileData(profileRes?.data?.user ?? profileRes?.data);
+
+        if (isProfessional) {
+          const statsRes = await api.get("/auth/professional-stats");
+          const s = statsRes?.data?.data ?? statsRes?.data ?? {};
+          setProStats({
+            total: Number(s.total ?? s.total_services ?? 0),
+            completed: Number(s.completed ?? s.completed_services ?? 0),
+            open: Number(s.open ?? s.open_services ?? 0),
+            accepted: Number(s.accepted ?? s.in_progress ?? 0),
+            spent: Number(s.total_earned ?? 0),
+          });
+          return;
+        }
 
         const res = await api.get("/service-requests/mine");
         const data = Array.isArray(res.data)
@@ -43,9 +68,10 @@ export default function ProfileScreen() {
         setLoading(false);
       }
     })();
-  }, [user?.id]);
+  }, [user?.id, isProfessional]);
 
-  const summary = useMemo(() => {
+  const summary = useMemo<Summary>(() => {
+    if (isProfessional && proStats) return proStats;
     const completed = requests.filter((r) => r.status === "completed").length;
     const open = requests.filter((r) => r.status === "open").length;
     const accepted = requests.filter(
@@ -55,7 +81,7 @@ export default function ProfileScreen() {
       .filter((r) => r.status === "completed")
       .reduce((sum, r) => sum + Number(r.price || 0), 0);
     return { total: requests.length, completed, open, accepted, spent };
-  }, [requests]);
+  }, [requests, isProfessional, proStats]);
 
   const renderStars = (rating: number) => {
     return [1, 2, 3, 4, 5].map((star) => (
@@ -147,7 +173,7 @@ export default function ProfileScreen() {
         >
           {profileData?.name || user?.email}
         </Text>
-        {user?.role === "barber" && (
+        {["barber", "estilista", "quiropodologo"].includes(user?.role ?? "") && (
           <View
             style={{
               flexDirection: "row",
@@ -157,7 +183,7 @@ export default function ProfileScreen() {
             }}
           >
             <Text style={{ color: "#aaa", fontSize: 12 }}>
-              {profileData?.is_verified
+              {profileData?.registration_status === "approved"
                 ? "✅ Profesional verificado"
                 : "⏳ Verificación pendiente"}
             </Text>
@@ -166,7 +192,7 @@ export default function ProfileScreen() {
       </View>
 
       {/* CALIFICACIONES */}
-      {(user?.role === "barber" || rating > 0) && (
+      {(["barber", "estilista", "quiropodologo"].includes(user?.role ?? "") || rating > 0) && (
         <View
           style={{
             backgroundColor: palette.card,

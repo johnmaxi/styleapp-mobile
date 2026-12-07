@@ -319,9 +319,9 @@ export default function ClientStatus() {
       const barberId = request?.assigned_barber_id;
       if (!barberId) throw new Error("No se encontró el profesional");
       await api.post("/ratings", {
-        rated_user_id: barberId,
-        service_id: request?.id,
-        stars: ratingStars,
+        rated_id: barberId,
+        service_request_id: request?.id,
+        score: ratingStars,
         comment: ratingComment.trim() || null,
       });
       setRatingSubmitted(true);

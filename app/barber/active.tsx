@@ -198,15 +198,15 @@ export default function BarberActive() {
     if (
       myCoords &&
       clientCoords &&
-      request?.status !== "arrived" &&
-      request?.status !== "completed"
+      request?.status !== "completed" &&
+      request?.status !== "cancelled"
     ) {
       updateRoute(
         { latitude: myCoords.latitude, longitude: myCoords.longitude },
         { latitude: clientCoords.latitude, longitude: clientCoords.longitude },
       );
     }
-    if (request?.status === "arrived" || request?.status === "completed") {
+    if (request?.status === "completed" || request?.status === "cancelled") {
       setRouteCoords([]);
     }
   }, [myCoords, clientCoords, request?.status]);
@@ -317,7 +317,7 @@ export default function BarberActive() {
       await api.post("/ratings", {
         service_request_id: pending.serviceId,
         rated_id: pending.clientId,
-        stars: ratingStars,
+        score: ratingStars,
         comment: ratingComment.trim() || null,
       });
       setRatingSubmitted(true);
@@ -780,7 +780,7 @@ export default function BarberActive() {
                 coordinate={myCoords}
                 title="Tu ubicación"
                 anchor={{ x: 0.5, y: 0.5 }}
-                tracksViewChanges={false}
+                tracksViewChanges={true}
               >
                 <ClipperMarker size={44} color="#2196F3" />
               </Marker>
@@ -791,7 +791,7 @@ export default function BarberActive() {
                 title={t("professional.active.client")}
                 description={request?.address}
                 anchor={{ x: 0.5, y: 1.0 }}
-                tracksViewChanges={false}
+                tracksViewChanges={true}
               >
                 <DestinationMarker size={44} color="#D4AF37" />
               </Marker>
