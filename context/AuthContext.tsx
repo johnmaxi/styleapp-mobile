@@ -7,7 +7,6 @@ export type UserRole =
   | "client"
   | "barber"
   | "estilista"
-  | "quiropodologo"
   | "admin";
 
 export type User = {
@@ -65,7 +64,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               "client",
               "barber",
               "estilista",
-              "quiropodologo",
               "admin",
             ].includes(parsedUser.role);
 

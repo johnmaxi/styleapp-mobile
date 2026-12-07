@@ -19,12 +19,6 @@ const OPTIONS = [
     subtitle: "Tinte, peinado, tratamientos capilares",
     color: "#E91E63",
   },
-  {
-    id: "quiropodologo",
-    label: "🦶 Quiropodólogo",
-    subtitle: "Cuidado de pies, uñas, callosidades",
-    color: "#2196F3",
-  },
 ];
 
 export default function SelectProfessionalType() {

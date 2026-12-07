@@ -82,7 +82,6 @@ type Tab = "registros" | "comisiones" | "recargas";
 const ROLE_LABELS: Record<string, string> = {
   barber: "Barbero",
   estilista: "Estilista",
-  quiropodologo: "Quiropodólogo",
 };
 
 const PAYMENT_LABELS: Record<string, string> = {

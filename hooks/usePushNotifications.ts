@@ -76,7 +76,7 @@ export function usePushNotifications(userId?: number, role?: string) {
 
   // ── Actualizar ubicación del profesional ──────────────────────────────
   useEffect(() => {
-    const PROF_ROLES = ["barber", "estilista", "quiropodologo"];
+    const PROF_ROLES = ["barber", "estilista"];
     if (!userId || !role || !PROF_ROLES.includes(role)) return;
 
     let interval: ReturnType<typeof setInterval>;

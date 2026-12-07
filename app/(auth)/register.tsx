@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import api from "../../api";
 
-type Role          = "client" | "barber" | "estilista" | "quiropodologo";
+type Role          = "client" | "barber" | "estilista";
 type Gender        = "male" | "female";
 type PaymentMethod = "nequi" | "pse" | "efectivo";
 
@@ -19,7 +19,6 @@ const ROLE_OPTIONS: { id: Role; label: string; subtitle: string }[] = [
   { id: "client",        label: "Cliente",       subtitle: "Voy a solicitar servicios" },
   { id: "barber",        label: "Barbero",        subtitle: "Ofrecere mis servicios como Barbero(a)" },
   { id: "estilista",     label: "Estilista",      subtitle: "Ofrecere mis servicios como Estilista" },
-  { id: "quiropodologo", label: "Quiropodologo",  subtitle: "Ofrecere mis servicios como Quiropodologo(a)" },
 ];
 
 const DOCUMENT_TYPES = ["Cedula de ciudadania", "Pasaporte", "Cedula Extranjeria"];
@@ -260,7 +259,6 @@ export default function RegisterScreen() {
       if (!idFront)              return "Adjunta la cedula por el frente (foto o PDF)";
       if (!idBack)               return "Adjunta la cedula por el reverso (foto o PDF)";
       if (!autorizaAntecedentes) return "Debes autorizar la consulta de antecedentes policiales";
-      if (role === "quiropodologo" && !diploma) return "El diploma es obligatorio para Quiropodologo";
     }
     return null;
   };
@@ -522,7 +520,7 @@ export default function RegisterScreen() {
 
           {/* Diploma */}
           <DocAttachment
-            label={`Diploma o Certificado ${role === "quiropodologo" ? "* (obligatorio)" : "(opcional)"}`}
+            label="Diploma o Certificado (opcional)"
             uri={diploma} fileName={diplomaName}
             onPickImage={() => pickImageOrCamera("Diploma", (b64) => { setDiploma(b64); setDiplomaName(""); })}
             onPickDoc={() => pickDocument((b64, name) => { setDiploma(b64); setDiplomaName(name); })}

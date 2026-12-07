@@ -28,7 +28,6 @@ import { getPalette } from "../../utils/palette";
 const proTypeOptions: ProfessionalType[] = [
   "profesional",
   "estilista",
-  "quiropodologo",
 ];
 
 const PAYMENT_OPTIONS = [

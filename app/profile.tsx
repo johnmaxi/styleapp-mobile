@@ -23,7 +23,7 @@ type Summary = {
   spent: number;
 };
 
-const PROFESSIONAL_ROLES = ["barber", "estilista", "quiropodologo"];
+const PROFESSIONAL_ROLES = ["barber", "estilista"];
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -173,7 +173,7 @@ export default function ProfileScreen() {
         >
           {profileData?.name || user?.email}
         </Text>
-        {["barber", "estilista", "quiropodologo"].includes(user?.role ?? "") && (
+        {["barber", "estilista"].includes(user?.role ?? "") && (
           <View
             style={{
               flexDirection: "row",
@@ -192,7 +192,7 @@ export default function ProfileScreen() {
       </View>
 
       {/* CALIFICACIONES */}
-      {(["barber", "estilista", "quiropodologo"].includes(user?.role ?? "") || rating > 0) && (
+      {(["barber", "estilista"].includes(user?.role ?? "") || rating > 0) && (
         <View
           style={{
             backgroundColor: palette.card,

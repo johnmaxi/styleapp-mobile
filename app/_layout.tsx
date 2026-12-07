@@ -30,7 +30,7 @@ function RedirectGuard() {
     const isRoot = !firstSegment || firstSegment === "index";
     if (isPublic || isRoot) {
       if (user.role === "client") router.replace("/client/home");
-      else if (["barber", "estilista", "quiropodologo"].includes(user.role))
+      else if (["barber", "estilista"].includes(user.role))
         router.replace("/barber/home");
       else if (user.role === "admin") router.replace("/admin");
     }

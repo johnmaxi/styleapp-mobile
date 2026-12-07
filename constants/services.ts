@@ -1,5 +1,5 @@
 // constants/services.ts
-export type ProfessionalType = "estilista" | "profesional" | "quiropodologo";
+export type ProfessionalType = "estilista" | "profesional";
 
 export type SubOption = { id: string; label: string; minPrice: number };
 
@@ -39,22 +39,16 @@ export const SERVICE_CATALOG: Record<ProfessionalType, ServiceItem[]> = {
     { id: "barba", label: "Barba", minPrice: 15000 },
     { id: "corte_premium", label: "Corte Premium (Incluye Mascarilla)", minPrice: 40000 },
   ],
-  quiropodologo: [
-    { id: "pedicure_quiro", label: "Pedicure", minPrice: 60000 },
-    { id: "onicocriptosis", label: "Tratamiento de uñas encarnadas (onicocriptosis)", minPrice: 45000 },
-  ],
 };
 
 export const PROFESSIONAL_TYPE_LABELS: Record<ProfessionalType, string> = {
   estilista: "Estilista",
   profesional: "Barbero",
-  quiropodologo: "Quiropodólogo",
 };
 
 export function roleToProType(role: string): ProfessionalType | null {
   if (role === "barber") return "profesional";
   if (role === "estilista") return "estilista";
-  if (role === "quiropodologo") return "quiropodologo";
   return null;
 }
 

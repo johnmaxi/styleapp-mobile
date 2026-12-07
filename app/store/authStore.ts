@@ -1,7 +1,7 @@
 // store/authStore.ts
 import * as SecureStore from "expo-secure-store";
 
-export type UserRole = "client" | "barber" | "estilista" | "quiropodologo" | "admin";
+export type UserRole = "client" | "barber" | "estilista" | "admin";
 
 type User = {
   id: number;

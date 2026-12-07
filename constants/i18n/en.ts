@@ -82,7 +82,6 @@ export default {
       title: "What type of professional do you need?",
       barber: "Barber",
       stylist: "Stylist",
-      podologist: "Podologist",
     },
     serviceMode: {
       title: "When do you need it?",

@@ -61,7 +61,6 @@ export default function BarberHome() {
   const ROLE_LABELS: Record<string, string> = {
     barber: t("client.selectType.barber"),
     estilista: t("client.selectType.stylist"),
-    quiropodologo: t("client.selectType.podologist"),
   };
   const roleLabel = ROLE_LABELS[user?.role || ""] || "Profesional";
 
