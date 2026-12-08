@@ -113,7 +113,12 @@ export default function ProfileScreen() {
   }
 
   const rating = profileData?.rating ?? 0;
-  const profilePhoto = profileData?.profile_photo;
+  const rawPhoto: string | undefined = profileData?.profile_photo;
+  const profilePhoto = !rawPhoto
+    ? null
+    : rawPhoto.startsWith("http") || rawPhoto.startsWith("data:")
+      ? rawPhoto
+      : `data:image/jpeg;base64,${rawPhoto}`;
 
   return (
     <ScrollView
