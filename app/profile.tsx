@@ -112,7 +112,7 @@ export default function ProfileScreen() {
     );
   }
 
-  const rating = profileData?.rating ?? 0;
+  const rating = Number(profileData?.rating ?? 0);
   const rawPhoto: string | undefined = profileData?.profile_photo;
   const profilePhoto = !rawPhoto
     ? null
