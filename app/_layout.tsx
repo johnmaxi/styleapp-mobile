@@ -27,6 +27,8 @@ function RedirectGuard() {
       if (!isPublic) router.replace("/login");
       return;
     }
+    // El enlace de recuperación de contraseña debe abrirse aunque haya sesión
+    if ((segments as string[])[1] === "reset-password") return;
     const isRoot = !firstSegment || firstSegment === "index";
     if (isPublic || isRoot) {
       if (user.role === "client") router.replace("/client/home");
