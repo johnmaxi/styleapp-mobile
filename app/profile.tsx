@@ -248,22 +248,24 @@ export default function ProfileScreen() {
         </Text>
       </View>
 
-      {/* RECARGAR SALDO */}
-      <TouchableOpacity
-        style={{
-          borderWidth: 1,
-          borderColor: palette.primary,
-          padding: 14,
-          borderRadius: 10,
-          alignItems: "center",
-          marginTop: 4,
-        }}
-        onPress={() => alert("Función de recarga disponible próximamente")}
-      >
-        <Text style={{ color: palette.primary, fontWeight: "700" }}>
-          💳 Recargar saldo
-        </Text>
-      </TouchableOpacity>
+      {/* RECARGAR SALDO (no aplica a clientes) */}
+      {user?.role !== "client" && (
+        <TouchableOpacity
+          style={{
+            borderWidth: 1,
+            borderColor: palette.primary,
+            padding: 14,
+            borderRadius: 10,
+            alignItems: "center",
+            marginTop: 4,
+          }}
+          onPress={() => alert("Función de recarga disponible próximamente")}
+        >
+          <Text style={{ color: palette.primary, fontWeight: "700" }}>
+            💳 Recargar saldo
+          </Text>
+        </TouchableOpacity>
+      )}
 
       {/* CAMBIAR CONTRASEÑA ← NUEVO */}
       <TouchableOpacity
