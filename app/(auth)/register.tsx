@@ -10,8 +10,9 @@ import {
   Text, TextInput, TouchableOpacity, View,
 } from "react-native";
 import api from "../../api";
+import { CITIES } from "../../constants/cities";
 
-type Role          = "client" | "barber" | "estilista";
+type Role         = "client" | "barber" | "estilista";
 type Gender        = "male" | "female";
 type PaymentMethod = "nequi" | "pse" | "efectivo";
 
@@ -22,7 +23,6 @@ const ROLE_OPTIONS: { id: Role; label: string; subtitle: string }[] = [
 ];
 
 const DOCUMENT_TYPES = ["Cedula de ciudadania", "Pasaporte", "Cedula Extranjeria"];
-const CITIES = ["Medellin", "Bogota", "Cali", "Barranquilla", "Bucaramanga", "Pereira", "Manizales"];
 const NEIGHBORHOODS: Record<string, string[]> = {
   "Medellin":     ["Belen las Violetas", "Belen los Alpes", "Rosales", "Laureles", "Poblado", "Envigado", "Itagui", "Sabaneta"],
   "Bogota":       ["Chapinero", "Usaquen", "Suba", "Kennedy", "Bosa", "Fontibon", "Engativa"],

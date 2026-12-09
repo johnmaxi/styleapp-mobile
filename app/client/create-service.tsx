@@ -1,5 +1,11 @@
 // app/client/create-service.tsx
 import {
+  CITIES,
+  buildGeocodeQuery,
+  normalizeText,
+  resolveCity,
+} from "@/constants/cities";
+import {
   PROFESSIONAL_TYPE_LABELS,
   ProfessionalType,
   SERVICE_CATALOG,
@@ -68,6 +74,15 @@ export default function CreateService() {
   const [showPriceModal, setShowPriceModal] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("");
   const [geocoding, setGeocoding] = useState(false);
+  const [city, setCity] = useState(() => resolveCity(user?.city));
+  const [showCityList, setShowCityList] = useState(false);
+  const cityTouched = useRef(false);
+
+  // Si la ciudad del perfil no está en la lista, se agrega como opción
+  const cityOptions = useMemo(
+    () => (CITIES.includes(city) ? CITIES : [city, ...CITIES]),
+    [city],
+  );
 
   const isScheduled = params.mode === "scheduled";
   const scheduledAt = params.scheduled_at || null;
@@ -98,11 +113,13 @@ export default function CreateService() {
     return total;
   }, [selectedServices, selectedSubOption, currentServices, proType]);
 
-  const geocodeAddress = async (text: string) => {
+  const geocodeAddress = async (text: string, cityName: string = city) => {
     if (!text || text.trim().length < 8) return;
     setGeocoding(true);
     try {
-      const results = await Location.geocodeAsync(text);
+      const results = await Location.geocodeAsync(
+        buildGeocodeQuery(text, cityName),
+      );
       if (results?.length > 0) {
         const { latitude: lat, longitude: lng } = results[0];
         setLatitude(lat);
@@ -128,6 +145,20 @@ export default function CreateService() {
     if (geocodeTimer.current) clearTimeout(geocodeTimer.current);
     geocodeTimer.current = setTimeout(() => geocodeAddress(text), 1200);
   };
+
+  const handleCitySelect = (newCity: string) => {
+    cityTouched.current = true;
+    setCity(newCity);
+    setShowCityList(false);
+    if (geocodeTimer.current) clearTimeout(geocodeTimer.current);
+    geocodeAddress(address, newCity);
+  };
+
+  // El usuario puede cargarse después del primer render: tomar su ciudad
+  // mientras no haya elegido otra manualmente
+  useEffect(() => {
+    if (!cityTouched.current) setCity(resolveCity(user?.city));
+  }, [user?.city]);
 
   useEffect(() => {
     const loadDefault = async () => {
@@ -172,6 +203,15 @@ export default function CreateService() {
         const parts = [r.street, r.streetNumber, r.district, r.city]
           .filter(Boolean)
           .join(", ");
+        if (r.city) {
+          const match = CITIES.find(
+            (c) => normalizeText(c) === normalizeText(r.city!),
+          );
+          if (match) {
+            cityTouched.current = true;
+            setCity(match);
+          }
+        }
         setAddress(
           parts ||
             `${loc.coords.latitude.toFixed(5)}, ${loc.coords.longitude.toFixed(5)}`,
@@ -234,7 +274,9 @@ export default function CreateService() {
       if (!lat || !lng) {
         if (address.trim().length >= 5) {
           try {
-            const results = await Location.geocodeAsync(address);
+            const results = await Location.geocodeAsync(
+              buildGeocodeQuery(address, city),
+            );
             if (results?.length > 0) {
               lat = results[0].latitude;
               lng = results[0].longitude;
@@ -573,6 +615,60 @@ export default function CreateService() {
             </View>
           )}
         </>
+      )}
+
+      <Text style={{ color: palette.text, fontWeight: "700", marginTop: 4 }}>
+        Ciudad
+      </Text>
+      <TouchableOpacity
+        onPress={() => setShowCityList((v) => !v)}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          borderWidth: 1,
+          borderColor: palette.primary,
+          borderRadius: 8,
+          paddingVertical: 12,
+          paddingHorizontal: 12,
+        }}
+      >
+        <Text style={{ color: palette.text, flex: 1 }}>{city}</Text>
+        <Text style={{ color: palette.primary }}>
+          {showCityList ? "▲" : "▼"}
+        </Text>
+      </TouchableOpacity>
+      {showCityList && (
+        <View
+          style={{
+            borderWidth: 1,
+            borderColor: palette.primary,
+            borderRadius: 8,
+            backgroundColor: palette.card,
+            overflow: "hidden",
+          }}
+        >
+          {cityOptions.map((c) => (
+            <TouchableOpacity
+              key={c}
+              onPress={() => handleCitySelect(c)}
+              style={{
+                paddingVertical: 12,
+                paddingHorizontal: 12,
+                borderBottomWidth: 1,
+                borderBottomColor: "#222",
+              }}
+            >
+              <Text
+                style={{
+                  color: c === city ? palette.primary : palette.text,
+                  fontWeight: c === city ? "700" : "400",
+                }}
+              >
+                {c}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       )}
 
       <Text style={{ color: palette.text, fontWeight: "700", marginTop: 4 }}>
