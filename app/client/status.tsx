@@ -153,7 +153,12 @@ export default function ClientStatus() {
     const ref = database().ref(`tracking/service_${params.id}`);
     const onValue = ref.on("value", (snap) => {
       const data = snap.val();
-      if (data?.latitude && data?.longitude) {
+      // El profesional detuvo el GPS (nodo borrado): quitar su marcador
+      if (!data) {
+        setProfessionalCoords(null);
+        return;
+      }
+      if (data.latitude && data.longitude) {
         setProfessionalCoords(data as TrackingData);
         mapRef.current?.animateToRegion(
           {
@@ -184,7 +189,7 @@ export default function ClientStatus() {
         { latitude: request.latitude, longitude: request.longitude },
       );
     }
-    if (request?.status === "arrived" || request?.status === "completed") {
+    if (request?.status === "completed" || request?.status === "cancelled") {
       setRouteCoords([]);
     }
   }, [
