@@ -316,7 +316,13 @@ export default function ProfileScreen() {
       )}
 
       <TouchableOpacity
-        onPress={() => router.back()}
+        onPress={() => {
+          if (router.canGoBack()) router.back();
+          else
+            router.replace(
+              user?.role === "client" ? "/client/home" : "/barber/home",
+            );
+        }}
         style={{
           marginTop: 8,
           borderWidth: 1,
