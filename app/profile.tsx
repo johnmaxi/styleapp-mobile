@@ -322,7 +322,11 @@ export default function ProfileScreen() {
           if (router.canGoBack()) router.back();
           else
             router.replace(
-              user?.role === "client" ? "/client/home" : "/barber/home",
+              user?.role === "client"
+                ? "/client/home"
+                : user?.role === "admin"
+                  ? "/admin"
+                  : "/barber/home",
             );
         }}
         style={{
