@@ -12,6 +12,7 @@ import {
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import { getPalette } from "../utils/palette";
+import { normalizePhotoUri } from "../utils/photo";
 
 type Request = { status?: string; price?: number };
 
@@ -113,12 +114,7 @@ export default function ProfileScreen() {
   }
 
   const rating = Number(profileData?.rating ?? 0);
-  const rawPhoto: string | undefined = profileData?.profile_photo;
-  const profilePhoto = !rawPhoto
-    ? null
-    : rawPhoto.startsWith("http") || rawPhoto.startsWith("data:")
-      ? rawPhoto
-      : `data:image/jpeg;base64,${rawPhoto}`;
+  const profilePhoto = normalizePhotoUri(profileData?.profile_photo);
 
   return (
     <ScrollView

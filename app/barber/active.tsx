@@ -4,6 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { getRouteCoords, LatLng } from "@/utils/directions";
 import { ClipperMarker, DestinationMarker } from "@/utils/mapMarkers";
 import { getPalette } from "@/utils/palette";
+import { normalizePhotoUri } from "@/utils/photo";
 import database from "@react-native-firebase/database";
 import * as Location from "expo-location";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -11,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
+  Image,
   Linking,
   Modal,
   ScrollView,
@@ -34,7 +36,12 @@ type ServiceRequest = {
   longitude?: number;
 };
 
-type ClientInfo = { id: number; name?: string; phone?: string };
+type ClientInfo = {
+  id: number;
+  name?: string;
+  phone?: string;
+  profile_photo?: string | null;
+};
 type GPSCoords = {
   latitude: number;
   longitude: number;
@@ -103,6 +110,7 @@ export default function BarberActive() {
 
   const [request, setRequest] = useState<ServiceRequest | null>(null);
   const [clientInfo, setClientInfo] = useState<ClientInfo | null>(null);
+  const [clientPhotoFailed, setClientPhotoFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [myCoords, setMyCoords] = useState<GPSCoords | null>(null);
   const [clientCoords, setClientCoords] = useState<GPSCoords | null>(null);
@@ -190,6 +198,7 @@ export default function BarberActive() {
                     id: cdata.id,
                     name: cdata.name,
                     phone: cdata.phone,
+                    profile_photo: normalizePhotoUri(cdata.profile_photo),
                   };
                   clientInfoRef.current = info;
                   if (isMounted.current) setClientInfo(info);
@@ -945,10 +954,40 @@ export default function BarberActive() {
               borderColor: "#333",
             }}
           >
-            <Text style={{ color: "#888", fontSize: 12 }}>Cliente</Text>
-            <Text style={{ color: palette.text, fontWeight: "700" }}>
-              {clientInfo.name}
-            </Text>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
+            >
+              {clientInfo.profile_photo && !clientPhotoFailed ? (
+                <Image
+                  source={{ uri: clientInfo.profile_photo }}
+                  onError={() => setClientPhotoFailed(true)}
+                  style={{ width: 48, height: 48, borderRadius: 24 }}
+                />
+              ) : (
+                <View
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 24,
+                    backgroundColor: "#555",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text
+                    style={{ color: "#fff", fontWeight: "700", fontSize: 20 }}
+                  >
+                    {clientInfo.name.trim().charAt(0).toUpperCase()}
+                  </Text>
+                </View>
+              )}
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: "#888", fontSize: 12 }}>Cliente</Text>
+                <Text style={{ color: palette.text, fontWeight: "700" }}>
+                  {clientInfo.name}
+                </Text>
+              </View>
+            </View>
           </View>
         )}
 
