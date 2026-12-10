@@ -51,6 +51,32 @@ const PAYMENT_LABELS: Record<string, string> = {
 
 // STATUS_INFO moved inside component to access t()
 
+// ── Seguimiento GPS a nivel de módulo ──────────────────────────────────
+// Vive fuera del componente para que el envío de ubicación no se corte
+// cuando la pantalla se desmonta (por ejemplo al abrir el chat) mientras
+// el servicio sigue activo, y para no abrir dos suscripciones a la vez.
+const TRACKING_STATUSES = ["accepted", "on_route", "arrived"];
+let trackingSub: Location.LocationSubscription | null = null;
+let trackingServiceId: string | null = null;
+let onTrackingCoords: ((coords: GPSCoords) => void) | null = null;
+let firebaseErrorShown = false;
+
+async function writeTrackingCoords(serviceId: string, coords: GPSCoords) {
+  try {
+    await database().ref(`tracking/service_${serviceId}`).set(coords);
+    firebaseErrorShown = false;
+  } catch (err: any) {
+    console.log("Firebase tracking write error:", err?.code, err?.message);
+    if (!firebaseErrorShown) {
+      firebaseErrorShown = true; // un solo Alert, no uno cada 3 s
+      Alert.alert(
+        "Ubicación no compartida",
+        `No se pudo enviar tu ubicación al cliente (${err?.code || "error"}).`,
+      );
+    }
+  }
+}
+
 const REQUIRES_CASH_CONFIRM = ["efectivo", "nequi"];
 
 export default function BarberActive() {
@@ -98,13 +124,16 @@ export default function BarberActive() {
     clientName: string;
   } | null>(null);
 
-  const locationSub = useRef<Location.LocationSubscription | null>(null);
   const mapRef = useRef<MapView>(null);
   const clientInfoRef = useRef<ClientInfo | null>(null);
   const requestRef = useRef<ServiceRequest | null>(null);
   const lastRouteCalc = useRef<number>(0);
   const lastRoutePos = useRef<LatLng | null>(null);
   const isMounted = useRef<boolean>(true);
+  // Evita abrir dos suscripciones si startTracking se llama dos veces seguidas
+  const startingRef = useRef<boolean>(false);
+  // Último estado conocido del servicio, para decidir al desmontar
+  const statusRef = useRef<string | undefined>(undefined);
 
   const updateRoute = useCallback(async (from: LatLng, to: LatLng) => {
     const now = Date.now();
@@ -212,7 +241,16 @@ export default function BarberActive() {
   }, [myCoords, clientCoords, request?.status]);
 
   const startTracking = useCallback(async () => {
-    if (trackingActive || !params.id || !isMounted.current) return;
+    if (!params.id || startingRef.current) return;
+    const serviceId = String(params.id);
+
+    // Ya hay seguimiento de este servicio (p. ej. al volver del chat): reutilizarlo
+    if (trackingSub && trackingServiceId === serviceId) {
+      if (isMounted.current) setTrackingActive(true);
+      return;
+    }
+
+    startingRef.current = true;
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
@@ -220,70 +258,90 @@ export default function BarberActive() {
           Alert.alert("Permiso requerido", "Activa la ubicación en Ajustes.");
         return;
       }
-      await Location.requestBackgroundPermissionsAsync().catch(() => {});
-      if (!isMounted.current) return;
-      setTrackingActive(true);
-      locationSub.current = await Location.watchPositionAsync(
+      await Location.requestBackgroundPermissionsAsync().catch((err) =>
+        console.log("Background location permission error:", err?.message),
+      );
+
+      // Si quedó seguimiento de otro servicio, cerrarlo antes de abrir uno nuevo
+      if (trackingSub) {
+        trackingSub.remove();
+        trackingSub = null;
+      }
+
+      trackingSub = await Location.watchPositionAsync(
         {
           accuracy: Location.Accuracy.BestForNavigation,
           timeInterval: 3000,
           distanceInterval: 5,
         },
-        async (loc) => {
-          if (!isMounted.current) return;
+        (loc) => {
           const coords: GPSCoords = {
             latitude: loc.coords.latitude,
             longitude: loc.coords.longitude,
             heading: loc.coords.heading ?? 0,
             updated_at: Date.now(),
           };
-          setMyCoords(coords);
-          try {
-            mapRef.current?.animateToRegion(
-              { ...coords, latitudeDelta: 0.008, longitudeDelta: 0.008 },
-              300,
-            );
-          } catch {}
-          try {
-            await database().ref(`tracking/service_${params.id}`).set(coords);
-          } catch {}
+          // La UI solo se actualiza si la pantalla está montada;
+          // Firebase se escribe siempre mientras el servicio siga activo
+          onTrackingCoords?.(coords);
+          writeTrackingCoords(serviceId, coords);
         },
       );
-    } catch (err) {
-      console.warn("startTracking error:", err);
+      trackingServiceId = serviceId;
+      if (isMounted.current) setTrackingActive(true);
+    } catch (err: any) {
+      console.log("startTracking error:", err?.message);
+    } finally {
+      startingRef.current = false;
     }
-  }, [params.id, trackingActive]);
+  }, [params.id]);
 
   const stopTracking = useCallback(async () => {
-    locationSub.current?.remove();
-    locationSub.current = null;
+    const serviceId = trackingServiceId ?? (params.id ? String(params.id) : null);
+    trackingSub?.remove();
+    trackingSub = null;
+    trackingServiceId = null;
     if (isMounted.current) {
       setTrackingActive(false);
       setRouteCoords([]);
     }
-    if (params.id) {
+    if (serviceId) {
       try {
-        await database().ref(`tracking/service_${params.id}`).remove();
-      } catch {}
+        await database().ref(`tracking/service_${serviceId}`).remove();
+      } catch (err: any) {
+        console.log("Firebase tracking remove error:", err?.code, err?.message);
+      }
     }
   }, [params.id]);
 
   useEffect(() => {
     const s = request?.status;
-    if (
-      (s === "accepted" || s === "on_route" || s === "arrived") &&
-      !trackingActive
-    ) {
-      startTracking();
-    }
+    statusRef.current = s;
+    if (s && TRACKING_STATUSES.includes(s)) startTracking();
     if (s === "completed" || s === "cancelled") stopTracking();
   }, [request?.status]);
 
   useEffect(() => {
     isMounted.current = true;
+    // Mientras la pantalla está montada, las nuevas posiciones actualizan el mapa
+    onTrackingCoords = (coords) => {
+      if (!isMounted.current) return;
+      setMyCoords(coords);
+      try {
+        mapRef.current?.animateToRegion(
+          { ...coords, latitudeDelta: 0.008, longitudeDelta: 0.008 },
+          300,
+        );
+      } catch {}
+    };
     return () => {
       isMounted.current = false;
-      stopTracking();
+      onTrackingCoords = null;
+      // No cortar el seguimiento si el servicio sigue activo
+      // (el barbero abrió el chat o salió de la pantalla sin terminar),
+      // ni si el estado aún no se conocía (la pantalla no alcanzó a cargar)
+      const s = statusRef.current;
+      if (s && !TRACKING_STATUSES.includes(s)) stopTracking();
     };
   }, []);
 
