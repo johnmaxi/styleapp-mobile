@@ -34,6 +34,8 @@ type AuthContextType = {
   loading: boolean;
   login: (email: string, password: string) => Promise<LoginResult>;
   logout: () => Promise<void>;
+  // Mezcla cambios en el usuario actual y los guarda en SecureStore
+  updateUser: (partial: Partial<User>) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
@@ -117,6 +119,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { approval_message: approval_message || null };
   };
 
+  const updateUser = async (partial: Partial<User>) => {
+    if (!user) return;
+    const merged: User = { ...user, ...partial };
+    setUser(merged);
+    try {
+      await SecureStore.setItemAsync("user", JSON.stringify(merged));
+    } catch {}
+  };
+
   const logout = async () => {
     try {
       await SecureStore.deleteItemAsync("token");
@@ -129,7 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
