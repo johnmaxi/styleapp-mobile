@@ -1,9 +1,13 @@
 // app/index.tsx
 // RedirectGuard en _layout.tsx maneja la navegación
 // Este archivo solo existe para que Expo Router tenga una ruta raíz
+import { useAuth } from "@/context/AuthContext";
+import { getPalette } from "@/utils/palette";
 import { ActivityIndicator, View } from "react-native";
 
 export default function Index() {
+  const { user } = useAuth();
+  const palette = getPalette(user?.gender);
   return (
     <View
       style={{
@@ -13,7 +17,7 @@ export default function Index() {
         alignItems: "center",
       }}
     >
-      <ActivityIndicator color="#D4AF37" size="large" />
+      <ActivityIndicator color={palette.primary} size="large" />
     </View>
   );
 }

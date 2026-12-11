@@ -112,7 +112,7 @@ export default function ResetPasswordScreen() {
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: "#000", fontWeight: "900", fontSize: 16 }}>
+              <Text style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}>
                 Ir al inicio de sesión
               </Text>
             </TouchableOpacity>
@@ -229,10 +229,10 @@ export default function ResetPasswordScreen() {
               }}
             >
               {loading ? (
-                <ActivityIndicator color="#000" />
+                <ActivityIndicator color={palette.onPrimary} />
               ) : (
                 <Text
-                  style={{ color: "#000", fontWeight: "900", fontSize: 16 }}
+                  style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}
                 >
                   Restablecer contraseña
                 </Text>

@@ -123,7 +123,7 @@ export default function OfferScreen() {
             {paymentMethod && (
               <>
                 <Text style={{ color: "#aaa", fontSize: 12 }}>Método de pago</Text>
-                <Text style={{ color: "#D4AF37", fontWeight: "600" }}>
+                <Text style={{ color: palette.primary, fontWeight: "600" }}>
                   {PAYMENT_LABELS[paymentMethod] || paymentMethod}
                 </Text>
               </>
@@ -172,7 +172,7 @@ export default function OfferScreen() {
           borderRadius: 10, opacity: loading ? 0.7 : 1, marginBottom: 12,
         }}
       >
-        <Text style={{ color: "#000", textAlign: "center", fontWeight: "900", fontSize: 16 }}>
+        <Text style={{ color: palette.onPrimary, textAlign: "center", fontWeight: "900", fontSize: 16 }}>
           {loading ? "Enviando..." : "Enviar contraoferta"}
         </Text>
       </TouchableOpacity>

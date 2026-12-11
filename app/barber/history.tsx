@@ -133,7 +133,7 @@ export default function HistoryScreen() {
         onPress={loadHistory}
         style={{ backgroundColor: palette.primary, padding: 12, borderRadius: 8, marginTop: 8, alignItems: "center" }}
       >
-        <Text style={{ color: "#000", fontWeight: "700" }}>Actualizar</Text>
+        <Text style={{ color: palette.onPrimary, fontWeight: "700" }}>Actualizar</Text>
       </TouchableOpacity>
 
       <TouchableOpacity

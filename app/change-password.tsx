@@ -116,7 +116,7 @@ export default function ChangePasswordScreen() {
             >
               <Text
                 style={{
-                  color: "#000",
+                  color: palette.onPrimary,
                   textAlign: "center",
                   fontWeight: "900",
                 }}
@@ -264,10 +264,10 @@ export default function ChangePasswordScreen() {
               }}
             >
               {loading ? (
-                <ActivityIndicator color="#000" />
+                <ActivityIndicator color={palette.onPrimary} />
               ) : (
                 <Text
-                  style={{ color: "#000", fontWeight: "900", fontSize: 16 }}
+                  style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}
                 >
                   Actualizar contraseña
                 </Text>

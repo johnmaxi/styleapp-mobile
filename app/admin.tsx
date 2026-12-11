@@ -325,7 +325,7 @@ export default function AdminScreen() {
     rejected: "❌ Rechazada",
   };
   const RECHARGE_STATUS_COLOR: Record<string, string> = {
-    pending: "#D4AF37",
+    pending: palette.primary,
     approved: "#4caf50",
     rejected: "#dd0000",
   };
@@ -419,7 +419,7 @@ export default function AdminScreen() {
           >
             <Text
               style={{
-                color: tab === t ? "#000" : palette.text,
+                color: tab === t ? palette.onPrimary : palette.text,
                 fontWeight: "700",
                 fontSize: 13,
               }}
@@ -459,7 +459,7 @@ export default function AdminScreen() {
                   borderRadius: 12,
                   padding: 16,
                   borderWidth: 1,
-                  borderColor: "#D4AF37",
+                  borderColor: palette.primary,
                 }}
               >
                 <View
@@ -519,7 +519,7 @@ export default function AdminScreen() {
                     >
                       {prof.name}
                     </Text>
-                    <Text style={{ color: "#D4AF37", fontSize: 13 }}>
+                    <Text style={{ color: palette.primary, fontSize: 13 }}>
                       {ROLE_LABELS[prof.role] || prof.role}
                     </Text>
                     <Text style={{ color: "#888", fontSize: 12 }}>
@@ -823,10 +823,10 @@ export default function AdminScreen() {
                 padding: 12,
                 borderRadius: 8,
                 borderWidth: 1,
-                borderColor: "#D4AF37",
+                borderColor: palette.primary,
               }}
             >
-              <Text style={{ color: "#D4AF37" }}>{commError}</Text>
+              <Text style={{ color: palette.primary }}>{commError}</Text>
             </View>
           )}
 
@@ -1032,7 +1032,7 @@ export default function AdminScreen() {
                     >
                       {req.user_name || "Profesional"}
                     </Text>
-                    <Text style={{ color: "#D4AF37", fontSize: 12 }}>
+                    <Text style={{ color: palette.primary, fontSize: 12 }}>
                       {ROLE_LABELS[req.user_role || ""] || req.user_role}
                     </Text>
                     {req.user_phone && (

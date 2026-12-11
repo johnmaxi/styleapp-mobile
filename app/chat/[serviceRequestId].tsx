@@ -119,7 +119,7 @@ export default function ChatScreen() {
           width: 38, height: 38, borderRadius: 19,
           backgroundColor: palette.primary, alignItems: "center", justifyContent: "center", marginRight: 10,
         }}>
-          <Text style={{ color: "#000", fontWeight: "900", fontSize: 16 }}>
+          <Text style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}>
             {otherName.charAt(0).toUpperCase()}
           </Text>
         </View>
@@ -166,7 +166,7 @@ export default function ChatScreen() {
                 borderWidth: mine ? 0 : 1,
                 borderColor: "#333",
               }}>
-                <Text style={{ color: mine ? "#000" : palette.text, fontSize: 15 }}>
+                <Text style={{ color: mine ? palette.onPrimary : palette.text, fontSize: 15 }}>
                   {item.text}
                 </Text>
                 <Text style={{
@@ -228,7 +228,7 @@ export default function ChatScreen() {
             justifyContent: "center",
           }}
         >
-          <Text style={{ color: text.trim() ? "#000" : "#666", fontWeight: "900", fontSize: 18 }}>
+          <Text style={{ color: text.trim() ? palette.onPrimary : "#666", fontWeight: "900", fontSize: 18 }}>
             {">"}
           </Text>
         </TouchableOpacity>

@@ -4,6 +4,7 @@
 
 import React from "react";
 import { Text, View } from "react-native";
+import { getPalette } from "./palette";
 
 // ── Marker del profesional — tijeras de barbería ──────────────────────────
 export function ScissorsMarker({
@@ -39,7 +40,7 @@ export function ScissorsMarker({
 // ── Marker de destino — pin dorado con ícono de casa/ubicación ────────────
 export function DestinationMarker({
   size = 50,
-  color = "#D4AF37",
+  color = getPalette().primary,
 }: {
   size?: number;
   color?: string;

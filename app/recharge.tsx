@@ -228,7 +228,7 @@ export default function RechargeScreen() {
         >
           <Text
             style={{
-              color: "#D4AF37",
+              color: palette.primary,
               fontSize: 12,
               textAlign: "center",
               lineHeight: 18,

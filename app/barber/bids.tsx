@@ -1,7 +1,7 @@
 // app/barber/bids.tsx
 import api from "@/api";
 import { useAuth } from "@/context/AuthContext";
-import { getPalette } from "@/utils/palette";
+import { getPalette, Palette, withAlpha } from "@/utils/palette";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -24,16 +24,19 @@ type MyBid = {
   created_at?: string;
 };
 
-const STATUS_CONFIG: Record<MyBid["status"], { label: string; color: string; bg: string }> = {
-  pending: { label: "Pendiente", color: "#D4AF37", bg: "#1a1a00" },
+const getStatusConfig = (
+  palette: Palette,
+): Record<MyBid["status"], { label: string; color: string; bg: string }> => ({
+  pending: { label: "Pendiente", color: palette.primary, bg: withAlpha(palette.primary, "1A") },
   accepted: { label: "Aceptada", color: "#4caf50", bg: "#0a2a0a" },
   rejected: { label: "Rechazada", color: "#ff6b6b", bg: "#2a0a0a" },
-};
+});
 
 export default function MyBidsScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const palette = getPalette(user?.gender);
+  const STATUS_CONFIG = getStatusConfig(palette);
   const [bids, setBids] = useState<MyBid[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -172,7 +175,7 @@ export default function MyBidsScreen() {
         onPress={loadBids}
         style={{ backgroundColor: palette.primary, padding: 12, borderRadius: 8, marginTop: 8, alignItems: "center" }}
       >
-        <Text style={{ color: "#000", fontWeight: "700" }}>Actualizar</Text>
+        <Text style={{ color: palette.onPrimary, fontWeight: "700" }}>Actualizar</Text>
       </TouchableOpacity>
 
       <TouchableOpacity

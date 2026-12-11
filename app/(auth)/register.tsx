@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import api from "../../api";
 import { CITIES } from "../../constants/cities";
+import { getPalette, withAlpha } from "../../utils/palette";
 
 type Role         = "client" | "barber" | "estilista";
 type Gender        = "male" | "female";
@@ -207,7 +208,10 @@ export default function RegisterScreen() {
   const [showNeighborhood,  setShowNeighborhood]  = useState(false);
   const [showPayment,       setShowPayment]        = useState(false);
 
-  const accent     = gender === "male" ? "#D4AF37" : "#FF69B4";
+  // Sin sesión: el color sigue al género elegido en el selector
+  const palette    = getPalette(gender);
+  const accent     = palette.primary;
+  const onAccent   = palette.onPrimary;
   const onlyLetters = (v: string) => v.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, "");
 
   const updatePortfolio = (index: number, value: string) => {
@@ -362,8 +366,8 @@ export default function RegisterScreen() {
       {/* GENERO */}
       <Label text="Genero" accent={accent} />
       <View style={styles.row}>
-        <Chip text="Masculino" active={gender === "male"}   accent={accent} onPress={() => setGender("male")} />
-        <Chip text="Femenino"  active={gender === "female"} accent={accent} onPress={() => setGender("female")} />
+        <Chip text="Masculino" active={gender === "male"}   accent={accent} onAccent={onAccent} onPress={() => setGender("male")} />
+        <Chip text="Femenino"  active={gender === "female"} accent={accent} onAccent={onAccent} onPress={() => setGender("female")} />
       </View>
 
       {/* CIUDAD Y BARRIO */}
@@ -389,7 +393,7 @@ export default function RegisterScreen() {
             key={opt.id} onPress={() => setRole(opt.id)}
             style={[styles.roleCard, { borderColor: accent }, role === opt.id && { backgroundColor: accent }]}
           >
-            <Text style={[styles.roleLabel, role === opt.id && { color: "#000" }]}>{opt.label}</Text>
+            <Text style={[styles.roleLabel, role === opt.id && { color: onAccent }]}>{opt.label}</Text>
             <Text style={[styles.roleSub,   role === opt.id && { color: "#222" }]}>{opt.subtitle}</Text>
           </TouchableOpacity>
         ))}
@@ -468,7 +472,7 @@ export default function RegisterScreen() {
         <>
           {/* Aviso validación */}
           <View style={{
-            backgroundColor: "#1a1a00", borderWidth: 1, borderColor: accent,
+            backgroundColor: withAlpha(accent, "1A"), borderWidth: 1, borderColor: accent,
             borderRadius: 10, padding: 14, marginTop: 8, marginBottom: 8,
           }}>
             <Text style={{ color: accent, fontWeight: "900", fontSize: 14, marginBottom: 4 }}>
@@ -592,7 +596,7 @@ export default function RegisterScreen() {
             backgroundColor: acceptedTerms ? accent : "transparent",
             alignItems: "center", justifyContent: "center",
           }}>
-            {acceptedTerms && <Text style={{ color: "#000", fontWeight: "900", fontSize: 14 }}>✓</Text>}
+            {acceptedTerms && <Text style={{ color: onAccent, fontWeight: "900", fontSize: 14 }}>✓</Text>}
           </View>
           <Text style={{ color: "#ccc", flex: 1, lineHeight: 20 }}>
             Acepto los{" "}
@@ -617,7 +621,7 @@ export default function RegisterScreen() {
         style={[styles.btn, { backgroundColor: accent, opacity: loading ? 0.7 : 1 }]}
         onPress={handleRegister} disabled={loading}
       >
-        <Text style={styles.btnText}>{loading ? "Creando cuenta..." : "Crear cuenta"}</Text>
+        <Text style={[styles.btnText, { color: onAccent }]}>{loading ? "Creando cuenta..." : "Crear cuenta"}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity onPress={() => router.replace("/login")}>
@@ -676,7 +680,7 @@ Soporte: soporte@styleapp.co`}
               onPress={() => { setAcceptedTerms(true); setShowTermsModal(false); }}
               style={{ backgroundColor: accent, padding: 14, borderRadius: 10, alignItems: "center", marginBottom: 8 }}
             >
-              <Text style={{ color: "#000", fontWeight: "900" }}>Aceptar terminos</Text>
+              <Text style={{ color: onAccent, fontWeight: "900" }}>Aceptar terminos</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => setShowTermsModal(false)}
@@ -694,15 +698,15 @@ Soporte: soporte@styleapp.co`}
 function Label({ text, accent }: { text: string; accent: string }) {
   return <Text style={[styles.label, { color: accent }]}>{text}</Text>;
 }
-function Chip({ text, active, accent, onPress }: {
-  text: string; active: boolean; accent: string; onPress: () => void;
+function Chip({ text, active, accent, onAccent, onPress }: {
+  text: string; active: boolean; accent: string; onAccent: string; onPress: () => void;
 }) {
   return (
     <TouchableOpacity
       onPress={onPress}
       style={[styles.chip, { borderColor: accent }, active && { backgroundColor: accent }]}
     >
-      <Text style={[{ color: "#fff", textAlign: "center", fontWeight: "700" }, active && { color: "#000" }]}>
+      <Text style={[{ color: "#fff", textAlign: "center", fontWeight: "700" }, active && { color: onAccent }]}>
         {text}
       </Text>
     </TouchableOpacity>

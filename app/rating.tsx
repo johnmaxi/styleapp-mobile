@@ -135,7 +135,7 @@ export default function RatingScreen() {
                 style={{
                   fontSize: 20,
                   fontWeight: "900",
-                  color: star <= score ? "#000" : "#666",
+                  color: star <= score ? palette.onPrimary : "#666",
                 }}
               >
                 {star}
@@ -191,7 +191,7 @@ export default function RatingScreen() {
           alignItems: "center",
         }}
       >
-        <Text style={{ color: "#000", fontWeight: "900", fontSize: 16 }}>
+        <Text style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}>
           {loading ? "Enviando..." : "Enviar calificacion"}
         </Text>
       </TouchableOpacity>

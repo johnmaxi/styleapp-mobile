@@ -1,6 +1,7 @@
 // app/login.tsx
 import { saveLanguage } from "@/constants/i18n";
 import { useAuth } from "@/context/AuthContext";
+import { getPalette, withAlpha } from "@/utils/palette";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,6 +24,8 @@ export default function Login() {
   const router = useRouter();
   const { login } = useAuth();
   const { t, i18n } = useTranslation();
+  // Sin sesión: siempre la paleta por defecto (dorado)
+  const palette = getPalette();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -101,15 +104,15 @@ export default function Login() {
               paddingHorizontal: 12,
               borderRadius: 20,
               borderWidth: 1.5,
-              borderColor: i18n.language === lang.code ? "#D4AF37" : "#333",
+              borderColor: i18n.language === lang.code ? palette.primary : "#333",
               backgroundColor:
-                i18n.language === lang.code ? "#D4AF3720" : "transparent",
+                i18n.language === lang.code ? withAlpha(palette.primary, "20") : "transparent",
             }}
           >
             <Text style={{ fontSize: 16 }}>{lang.flag}</Text>
             <Text
               style={{
-                color: i18n.language === lang.code ? "#D4AF37" : "#555",
+                color: i18n.language === lang.code ? palette.primary : "#555",
                 fontWeight: "700",
                 fontSize: 12,
               }}
@@ -126,7 +129,7 @@ export default function Login() {
           style={{
             fontSize: 52,
             fontWeight: "900",
-            color: "#D4AF37",
+            color: palette.primary,
             textAlign: "center",
             marginBottom: 4,
             letterSpacing: 2,
@@ -157,7 +160,7 @@ export default function Login() {
           style={{
             backgroundColor: "#141414",
             borderWidth: 1,
-            borderColor: "#D4AF3740",
+            borderColor: withAlpha(palette.primary, "40"),
             borderRadius: 10,
             padding: 15,
             color: "#fff",
@@ -176,7 +179,7 @@ export default function Login() {
           style={{
             backgroundColor: "#141414",
             borderWidth: 1,
-            borderColor: "#D4AF3740",
+            borderColor: withAlpha(palette.primary, "40"),
             borderRadius: 10,
             padding: 15,
             color: "#fff",
@@ -190,7 +193,7 @@ export default function Login() {
           onPress={() => router.push("/forgot-password" as any)}
           style={{ alignSelf: "flex-end", marginBottom: 24 }}
         >
-          <Text style={{ color: "#D4AF3799", fontSize: 13 }}>
+          <Text style={{ color: withAlpha(palette.primary, "99"), fontSize: 13 }}>
             {t("login.forgot")}
           </Text>
         </TouchableOpacity>
@@ -200,14 +203,14 @@ export default function Login() {
           onPress={handleLogin}
           disabled={loading}
           style={{
-            backgroundColor: "#D4AF37",
+            backgroundColor: palette.primary,
             padding: 16,
             borderRadius: 12,
             alignItems: "center",
             opacity: loading ? 0.7 : 1,
           }}
         >
-          <Text style={{ color: "#000", fontWeight: "900", fontSize: 16 }}>
+          <Text style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}>
             {loading ? t("common.loading") : t("login.button")}
           </Text>
         </TouchableOpacity>
@@ -226,7 +229,7 @@ export default function Login() {
             {t("login.noAccount")}
           </Text>
           <TouchableOpacity onPress={() => router.push("/register" as any)}>
-            <Text style={{ color: "#D4AF37", fontWeight: "700", fontSize: 14 }}>
+            <Text style={{ color: palette.primary, fontWeight: "700", fontSize: 14 }}>
               {t("login.register")}
             </Text>
           </TouchableOpacity>

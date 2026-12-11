@@ -33,9 +33,9 @@ type HaircutAnalysis = {
 };
 
 // ── Colores por score ──────────────────────────────────────────────────────
-const scoreColor = (score: number) => {
+const scoreColorFor = (score: number, primary: string) => {
   if (score >= 90) return "#4caf50";
-  if (score >= 75) return "#D4AF37";
+  if (score >= 75) return primary;
   return "#888";
 };
 
@@ -61,6 +61,7 @@ export default function HaircutAI() {
   const router = useRouter();
   const { user } = useAuth();
   const palette = getPalette(user?.gender);
+  const scoreColor = (score: number) => scoreColorFor(score, palette.primary);
 
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
@@ -266,7 +267,7 @@ export default function HaircutAI() {
             }}
           >
             <Text
-              style={{ color: "#D4AF37", fontWeight: "700", marginBottom: 8 }}
+              style={{ color: palette.primary, fontWeight: "700", marginBottom: 8 }}
             >
               💡 Para mejores resultados:
             </Text>
@@ -556,7 +557,7 @@ export default function HaircutAI() {
                 >
                   <Text
                     style={{
-                      color: "#D4AF37",
+                      color: palette.primary,
                       fontWeight: "700",
                       fontSize: 12,
                       marginBottom: 6,
@@ -606,7 +607,7 @@ export default function HaircutAI() {
                   }}
                 >
                   <Text
-                    style={{ color: "#000", fontWeight: "900", fontSize: 15 }}
+                    style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 15 }}
                   >
                     ✂️ Solicitar este corte ahora
                   </Text>

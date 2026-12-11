@@ -3,7 +3,7 @@ import api from "@/api";
 import { useAuth } from "@/context/AuthContext";
 import { getRouteCoords, LatLng } from "@/utils/directions";
 import { ClipperMarker, DestinationMarker } from "@/utils/mapMarkers";
-import { getPalette } from "@/utils/palette";
+import { getPalette, Palette } from "@/utils/palette";
 import { playSound } from "@/utils/sounds";
 import database from "@react-native-firebase/database";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -59,11 +59,10 @@ type TrackingData = {
   updated_at?: number;
 };
 
-const STATUS_INFO: Record<
-  string,
-  { text: string; color: string; emoji: string }
-> = {
-  open: { text: "Buscando profesional...", color: "#D4AF37", emoji: "🔍" },
+const getStatusInfo = (
+  palette: Palette,
+): Record<string, { text: string; color: string; emoji: string }> => ({
+  open: { text: "Buscando profesional...", color: palette.primary, emoji: "🔍" },
   accepted: { text: "Profesional asignado", color: "#4caf50", emoji: "✅" },
   on_route: { text: "Profesional en camino", color: "#2196F3", emoji: "🚗" },
   arrived: { text: "Profesional llegó", color: "#9C27B0", emoji: "📍" },
@@ -74,7 +73,7 @@ const STATUS_INFO: Record<
     color: "#FF6B35",
     emoji: "⏰",
   },
-};
+});
 
 const PAYMENT_LABELS: Record<string, string> = {
   efectivo: "Efectivo",
@@ -456,6 +455,7 @@ export default function ClientStatus() {
 
   const acceptedBid = bids.find((b) => b.status === "accepted");
   const pendingBids = bids.filter((b) => b.status === "pending");
+  const STATUS_INFO = getStatusInfo(palette);
   const statusInfo = STATUS_INFO[request?.status || "open"] || STATUS_INFO.open;
   const serviceActive = ["accepted", "on_route", "arrived"].includes(
     request?.status || "",
@@ -543,7 +543,7 @@ export default function ClientStatus() {
             borderRadius: 10,
           }}
         >
-          <Text style={{ color: "#000", fontWeight: "700" }}>
+          <Text style={{ color: palette.onPrimary, fontWeight: "700" }}>
             Solicitar servicio
           </Text>
         </TouchableOpacity>
@@ -697,7 +697,7 @@ export default function ClientStatus() {
                 >
                   <Text
                     style={{
-                      color: ratingStars > 0 ? "#000" : "#666",
+                      color: ratingStars > 0 ? palette.onPrimary : "#666",
                       fontWeight: "900",
                       fontSize: 16,
                     }}
@@ -787,7 +787,7 @@ export default function ClientStatus() {
                   description={request.address}
                   anchor={{ x: 0.5, y: 1.0 }}
                 >
-                  <DestinationMarker size={44} color="#D4AF37" />
+                  <DestinationMarker size={44} color={palette.primary} />
                 </Marker>
               )}
             </MapView>
@@ -1166,7 +1166,7 @@ export default function ClientStatus() {
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#000", fontWeight: "700" }}>
+            <Text style={{ color: palette.onPrimary, fontWeight: "700" }}>
               Actualizar estado
             </Text>
           </TouchableOpacity>

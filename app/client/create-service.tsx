@@ -29,7 +29,7 @@ import {
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import api from "../../api";
 import { useAuth } from "../../context/AuthContext";
-import { getPalette } from "../../utils/palette";
+import { getPalette, withAlpha } from "../../utils/palette";
 
 const proTypeOptions: ProfessionalType[] = [
   "profesional",
@@ -684,10 +684,10 @@ export default function CreateService() {
             padding: 8,
             borderRadius: 8,
             borderWidth: 1,
-            borderColor: "#D4AF3760",
+            borderColor: withAlpha(palette.primary, "60"),
           }}
         >
-          <Text style={{ color: "#D4AF37", fontSize: 11 }}>
+          <Text style={{ color: palette.primary, fontSize: 11 }}>
             📋 Dirección cargada desde tu perfil. Puedes modificarla.
           </Text>
         </View>
@@ -701,14 +701,14 @@ export default function CreateService() {
           borderWidth: 1,
           paddingVertical: 12,
           paddingHorizontal: 12,
-          borderColor: geocoding ? "#D4AF37" : palette.primary,
+          borderColor: palette.primary,
           borderRadius: 8,
           color: palette.text,
           marginBottom: 4,
         }}
       />
       {geocoding && (
-        <Text style={{ color: "#D4AF37", fontSize: 11, marginBottom: 4 }}>
+        <Text style={{ color: palette.primary, fontSize: 11, marginBottom: 4 }}>
           🔍 Localizando dirección...
         </Text>
       )}
@@ -745,7 +745,7 @@ export default function CreateService() {
               coordinate={mapCoords}
               title="Lugar del servicio"
               description={address}
-              pinColor="#D4AF37"
+              pinColor={palette.primary}
             />
           </MapView>
           <View
@@ -759,7 +759,7 @@ export default function CreateService() {
               paddingVertical: 4,
             }}
           >
-            <Text style={{ color: "#D4AF37", fontSize: 10 }}>
+            <Text style={{ color: palette.primary, fontSize: 10 }}>
               📍 Lugar del servicio
             </Text>
           </View>
@@ -886,7 +886,7 @@ export default function CreateService() {
           borderRadius: 10,
         }}
       >
-        <Text style={{ color: "#000", fontWeight: "700", fontSize: 16 }}>
+        <Text style={{ color: palette.onPrimary, fontWeight: "700", fontSize: 16 }}>
           {loading
             ? t("common.loading")
             : isScheduled
@@ -959,7 +959,7 @@ export default function CreateService() {
             >
               <Text
                 style={{
-                  color: "#000",
+                  color: palette.onPrimary,
                   textAlign: "center",
                   fontWeight: "700",
                 }}

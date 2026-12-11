@@ -19,7 +19,7 @@ import {
 } from "react-native";
 import api from "../../api";
 import { useAuth } from "../../context/AuthContext";
-import { getPalette } from "../../utils/palette";
+import { getPalette, withAlpha } from "../../utils/palette";
 
 type RequestItem = {
   id: number;
@@ -363,7 +363,7 @@ Recibirás una notificación 1 hora antes.`,
     { label: string; bg: string; color: string }
   > = {
     none: { label: "", bg: "transparent", color: "transparent" },
-    pending: { label: "Tu oferta: pendiente", bg: "#1a1a00", color: "#D4AF37" },
+    pending: { label: "Tu oferta: pendiente", bg: withAlpha(palette.primary, "1A"), color: palette.primary },
     accepted: { label: "Tu oferta: aceptada", bg: "#0a2a0a", color: "#4caf50" },
     rejected: {
       label: "Tu oferta: rechazada",
@@ -548,7 +548,7 @@ Recibirás una notificación 1 hora antes.`,
                   bidStatus === "accepted"
                     ? "#4caf50"
                     : bidStatus === "pending"
-                      ? "#D4AF37"
+                      ? palette.primary
                       : item.scheduled_at
                         ? "#2196F3"
                         : "#333",
@@ -635,7 +635,7 @@ Recibirás una notificación 1 hora antes.`,
               {item.payment_method && (
                 <Text
                   style={{
-                    color: isFixedPrice ? "#D4AF37" : "#888",
+                    color: isFixedPrice ? palette.primary : "#888",
                     fontSize: 12,
                     marginBottom: 6,
                   }}
@@ -743,7 +743,7 @@ Recibirás una notificación 1 hora antes.`,
           alignItems: "center",
         }}
       >
-        <Text style={{ color: "#000", fontWeight: "700" }}>Actualizar</Text>
+        <Text style={{ color: palette.onPrimary, fontWeight: "700" }}>Actualizar</Text>
       </TouchableOpacity>
 
       <TouchableOpacity

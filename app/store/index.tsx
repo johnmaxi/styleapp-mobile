@@ -1,7 +1,7 @@
 // app/store/index.tsx
 import api from "@/api";
 import { useAuth } from "@/context/AuthContext";
-import { getPalette } from "@/utils/palette";
+import { getPalette, Palette } from "@/utils/palette";
 import * as Location from "expo-location";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
@@ -53,19 +53,20 @@ const STATUS_LABEL: Record<string, string> = {
   delivered: "📦 Entregado",
   cancelled: "❌ Cancelado",
 };
-const STATUS_COLOR: Record<string, string> = {
-  pending: "#D4AF37",
+const getStatusColor = (palette: Palette): Record<string, string> => ({
+  pending: palette.primary,
   confirmed: "#2196F3",
   shipped: "#9C27B0",
   delivered: "#4caf50",
   cancelled: "#555",
-};
+});
 
 export default function StoreScreen() {
   const { user } = useAuth();
   const router = useRouter();
   const { t } = useTranslation();
   const palette = getPalette(user?.gender);
+  const STATUS_COLOR = getStatusColor(palette);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1120,7 +1121,7 @@ export default function StoreScreen() {
                   }}
                 >
                   <Text
-                    style={{ color: "#000", fontWeight: "900", fontSize: 16 }}
+                    style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}
                   >
                     Proceder al pago →
                   </Text>
@@ -1395,7 +1396,7 @@ export default function StoreScreen() {
                 }}
               >
                 <Text
-                  style={{ color: "#000", fontWeight: "900", fontSize: 16 }}
+                  style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}
                 >
                   {placing
                     ? "Procesando..."

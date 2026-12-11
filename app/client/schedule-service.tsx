@@ -188,7 +188,7 @@ export default function ScheduleService() {
               >
                 {selected && (
                   <Text
-                    style={{ color: "#000", fontSize: 12, fontWeight: "900" }}
+                    style={{ color: palette.onPrimary, fontSize: 12, fontWeight: "900" }}
                   >
                     ✓
                   </Text>
@@ -237,7 +237,7 @@ export default function ScheduleService() {
                 }}
               >
                 <Text
-                  style={{ color: selected ? "#000" : "#888", fontSize: 11 }}
+                  style={{ color: selected ? palette.onPrimary : "#888", fontSize: 11 }}
                 >
                   {DAY_NAMES[d.getDay()]}
                 </Text>
@@ -384,7 +384,7 @@ export default function ScheduleService() {
           marginTop: 4,
         }}
       >
-        <Text style={{ color: "#000", fontWeight: "900", fontSize: 16 }}>
+        <Text style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}>
           Continuar →
         </Text>
       </TouchableOpacity>

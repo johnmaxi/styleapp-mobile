@@ -6,12 +6,12 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 
-const OPTIONS = [
+const OPTIONS: { id: string; label: string; subtitle: string; color: string | null }[] = [
   {
     id: "profesional",
     label: "✂️ Barbería",
     subtitle: "Corte de cabello, barba, afeitado",
-    color: "#D4AF37",
+    color: null as string | null, // null = color principal de la paleta
   },
   {
     id: "estilista",
@@ -64,7 +64,7 @@ export default function SelectProfessionalType() {
             borderRadius: 16,
             padding: 20,
             borderWidth: 2,
-            borderColor: opt.color,
+            borderColor: opt.color ?? palette.primary,
             flexDirection: "row",
             alignItems: "center",
             gap: 16,
@@ -81,7 +81,7 @@ export default function SelectProfessionalType() {
               {opt.subtitle}
             </Text>
           </View>
-          <Text style={{ color: opt.color, fontSize: 22 }}>→</Text>
+          <Text style={{ color: opt.color ?? palette.primary, fontSize: 22 }}>→</Text>
         </TouchableOpacity>
       ))}
 

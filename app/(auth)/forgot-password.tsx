@@ -174,10 +174,10 @@ export default function ForgotPasswordScreen() {
               }}
             >
               {loading ? (
-                <ActivityIndicator color="#000" />
+                <ActivityIndicator color={palette.onPrimary} />
               ) : (
                 <Text
-                  style={{ color: "#000", fontWeight: "900", fontSize: 16 }}
+                  style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}
                 >
                   Enviar enlace de recuperación
                 </Text>

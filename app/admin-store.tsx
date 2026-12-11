@@ -336,7 +336,7 @@ export default function AdminStore() {
                 borderRadius: 8,
               }}
             >
-              <Text style={{ color: "#000", fontWeight: "700" }}>+ Nuevo</Text>
+              <Text style={{ color: palette.onPrimary, fontWeight: "700" }}>+ Nuevo</Text>
             </TouchableOpacity>
           ) : (
             <View style={{ width: 60 }} />
@@ -360,7 +360,7 @@ export default function AdminStore() {
             >
               <Text
                 style={{
-                  color: tab === tabId ? "#000" : "#888",
+                  color: tab === tabId ? palette.onPrimary : "#888",
                   fontWeight: "700",
                 }}
               >
@@ -895,7 +895,7 @@ export default function AdminStore() {
               >
                 <Text
                   style={{
-                    color: saving ? "#666" : "#000",
+                    color: saving ? "#666" : palette.onPrimary,
                     fontWeight: "900",
                     fontSize: 16,
                   }}

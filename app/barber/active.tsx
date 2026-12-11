@@ -93,7 +93,7 @@ export default function BarberActive() {
   const palette = getPalette(user?.gender);
 
   const STATUS_INFO: Record<string, { label: string; color: string }> = {
-    accepted: { label: t("professional.active.goToClient"), color: "#D4AF37" },
+    accepted: { label: t("professional.active.goToClient"), color: palette.primary },
     on_route: { label: t("professional.active.onRoute"), color: "#2196F3" },
     arrived: { label: t("professional.active.arrived"), color: "#9C27B0" },
     completed: { label: t("client.status.completed"), color: "#4caf50" },
@@ -601,7 +601,7 @@ export default function BarberActive() {
                 <Text style={{ fontSize: 48 }}>⭐</Text>
                 <Text
                   style={{
-                    color: "#D4AF37",
+                    color: palette.primary,
                     fontWeight: "900",
                     fontSize: 20,
                     textAlign: "center",
@@ -654,7 +654,7 @@ export default function BarberActive() {
 
                 <Text
                   style={{
-                    color: "#D4AF37",
+                    color: palette.primary,
                     textAlign: "center",
                     fontWeight: "700",
                   }}
@@ -695,14 +695,14 @@ export default function BarberActive() {
                   onPress={handleSubmitRating}
                   disabled={ratingLoading}
                   style={{
-                    backgroundColor: "#D4AF37",
+                    backgroundColor: palette.primary,
                     padding: 16,
                     borderRadius: 12,
                     alignItems: "center",
                   }}
                 >
                   <Text
-                    style={{ color: "#000", fontWeight: "900", fontSize: 16 }}
+                    style={{ color: palette.onPrimary, fontWeight: "900", fontSize: 16 }}
                   >
                     {ratingLoading
                       ? "Enviando..."
@@ -759,14 +759,14 @@ export default function BarberActive() {
                 borderRadius: 12,
                 padding: 16,
                 borderWidth: 1,
-                borderColor: "#D4AF37",
+                borderColor: palette.primary,
               }}
             >
               <Text style={{ color: "#aaa", fontSize: 13 }}>
                 Método de pago
               </Text>
               <Text
-                style={{ color: "#D4AF37", fontWeight: "700", fontSize: 16 }}
+                style={{ color: palette.primary, fontWeight: "700", fontSize: 16 }}
               >
                 {PAYMENT_LABELS[method] || method}
               </Text>
@@ -860,7 +860,7 @@ export default function BarberActive() {
                 anchor={{ x: 0.5, y: 1.0 }}
                 tracksViewChanges={true}
               >
-                <DestinationMarker size={44} color="#D4AF37" />
+                <DestinationMarker size={44} color={palette.primary} />
               </Marker>
             )}
           </MapView>

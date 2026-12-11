@@ -1,7 +1,7 @@
 // app/barber/schedule.tsx
 import api from "@/api";
 import { useAuth } from "@/context/AuthContext";
-import { getPalette } from "@/utils/palette";
+import { getPalette, Palette } from "@/utils/palette";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,14 +34,14 @@ type CompletedService = {
   client_name?: string;
 };
 
-const STATUS_COLOR: Record<string, string> = {
-  open: "#D4AF37",
+const getStatusColor = (palette: Palette): Record<string, string> => ({
+  open: palette.primary,
   accepted: "#2196F3",
   on_route: "#9C27B0",
   arrived: "#FF9800",
   completed: "#4caf50",
   cancelled: "#555",
-};
+});
 
 const STATUS_LABEL: Record<string, string> = {
   open: "Publicado",
@@ -88,6 +88,7 @@ export default function BarberSchedule() {
   const { user } = useAuth();
   const { t } = useTranslation();
   const palette = getPalette(user?.gender);
+  const STATUS_COLOR = getStatusColor(palette);
 
   const [weekOffset, setWeekOffset] = useState(0);
   const [scheduled, setScheduled] = useState<ScheduledService[]>([]);
