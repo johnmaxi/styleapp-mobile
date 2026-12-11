@@ -1,6 +1,5 @@
 // app/(auth)/register.tsx
 import * as DocumentPicker from "expo-document-picker";
-import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
@@ -11,6 +10,7 @@ import {
 } from "react-native";
 import api from "../../api";
 import { CITIES } from "../../constants/cities";
+import { pickImageOrCamera } from "../../utils/imagePicker";
 import { getPalette, withAlpha } from "../../utils/palette";
 
 type Role         = "client" | "barber" | "estilista";
@@ -36,51 +36,8 @@ const NEIGHBORHOODS: Record<string, string[]> = {
 
 const isProfessional = (role: Role) => role !== "client";
 
-const MAX_IMAGE_B64 = 800 * 1024;
 const MAX_DOC_BYTES = 5 * 1024 * 1024;
 
-async function pickImage(label: string, onDone: (b64: string) => void) {
-  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!perm.granted) {
-    Alert.alert("Permiso requerido", "Activa el acceso a la galeria en Configuracion");
-    return;
-  }
-  const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ImagePicker.MediaTypeOptions.Images,
-    allowsEditing: true, aspect: [1, 1], quality: 0.35, base64: true,
-  });
-  if (result.canceled || !result.assets?.[0]?.base64) return;
-  const b64 = result.assets[0].base64!;
-  if (b64.length > MAX_IMAGE_B64) {
-    Alert.alert("Imagen muy grande", `Tamano: ~${Math.round(b64.length * 0.75 / 1024)}KB. Maximo: 600KB`);
-    return;
-  }
-  onDone(`data:image/jpeg;base64,${b64}`);
-}
-
-async function pickImageOrCamera(label: string, onDone: (b64: string) => void) {
-  Alert.alert(label, "Selecciona la fuente", [
-    {
-      text: "Camara",
-      onPress: async () => {
-        const perm = await ImagePicker.requestCameraPermissionsAsync();
-        if (!perm.granted) { Alert.alert("Permiso requerido", "Activa la camara"); return; }
-        const result = await ImagePicker.launchCameraAsync({
-          allowsEditing: true, aspect: [1, 1], quality: 0.35, base64: true,
-        });
-        if (result.canceled || !result.assets?.[0]?.base64) return;
-        const b64 = result.assets[0].base64!;
-        if (b64.length > MAX_IMAGE_B64) {
-          Alert.alert("Imagen muy grande", `~${Math.round(b64.length * 0.75 / 1024)}KB. Max: 600KB`);
-          return;
-        }
-        onDone(`data:image/jpeg;base64,${b64}`);
-      },
-    },
-    { text: "Galeria",  onPress: () => pickImage(label, onDone) },
-    { text: "Cancelar", style: "cancel" },
-  ]);
-}
 
 async function pickDocument(onDone: (b64: string, name: string) => void) {
   try {
