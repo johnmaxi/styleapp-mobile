@@ -263,6 +263,22 @@ export default function ProfileScreen() {
         </TouchableOpacity>
       )}
 
+      {/* EDITAR PERFIL */}
+      <TouchableOpacity
+        style={{
+          borderWidth: 1,
+          borderColor: palette.primary,
+          padding: 14,
+          borderRadius: 10,
+          alignItems: "center",
+        }}
+        onPress={() => router.push("/edit-profile")}
+      >
+        <Text style={{ color: palette.primary, fontWeight: "700" }}>
+          ✏️ Editar perfil
+        </Text>
+      </TouchableOpacity>
+
       {/* CAMBIAR CONTRASEÑA ← NUEVO */}
       <TouchableOpacity
         style={{
