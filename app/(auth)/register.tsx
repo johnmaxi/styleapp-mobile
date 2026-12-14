@@ -9,7 +9,7 @@ import {
   Text, TextInput, TouchableOpacity, View,
 } from "react-native";
 import api from "../../api";
-import { CITIES } from "../../constants/cities";
+import { CITIES, normalizeText, resolveCity } from "../../constants/cities";
 import { pickImageOrCamera } from "../../utils/imagePicker";
 import { getPalette, withAlpha } from "../../utils/palette";
 
@@ -35,6 +35,40 @@ const NEIGHBORHOODS: Record<string, string[]> = {
 };
 
 const isProfessional = (role: Role) => role !== "client";
+
+const GPS_TIMEOUT_MS = 10_000;
+
+// Rechaza si la promesa no termina en `ms` milisegundos
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms);
+    promise.then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      (e) => { clearTimeout(timer); reject(e); },
+    );
+  });
+}
+
+// Ciudad de CITIES que coincide con alguno de los textos, o null
+function matchCity(candidates: (string | null | undefined)[]): string | null {
+  for (const c of candidates) {
+    if (!c) continue;
+    const resolved = resolveCity(c.split(",")[0]);
+    if (CITIES.includes(resolved)) return resolved;
+  }
+  return null;
+}
+
+// Barrio de NEIGHBORHOODS[city] que coincide (sin tildes ni mayúsculas), o null
+function matchNeighborhood(city: string, candidates: (string | null | undefined)[]): string | null {
+  const list = NEIGHBORHOODS[city] || [];
+  for (const c of candidates) {
+    if (!c) continue;
+    const hit = list.find((n) => normalizeText(n) === normalizeText(c));
+    if (hit) return hit;
+  }
+  return null;
+}
 
 const MAX_DOC_BYTES = 5 * 1024 * 1024;
 
@@ -183,17 +217,77 @@ export default function RegisterScreen() {
         Alert.alert("Permiso requerido", "Activa la ubicacion en Configuracion del dispositivo");
         return;
       }
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const rev = await Location.reverseGeocodeAsync({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
-      if (rev[0]) {
-        const street  = rev[0].street || "";
-        const num     = rev[0].streetNumber || "";
-        const resolved = `${street} ${num}`.trim();
-        if (resolved) setAddress(resolved);
-        if (rev[0].city && !city) setCity(rev[0].city.split(",")[0]);
-        if (rev[0].district && !neighborhood) setNeighborhood(rev[0].district);
-        Alert.alert("Ubicacion detectada", resolved || "Direccion actualizada");
+
+      // Posición actual (máx. 10 s); si falla o tarda, la última conocida
+      let loc: Location.LocationObject | null = null;
+      try {
+        loc = await withTimeout(
+          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+          GPS_TIMEOUT_MS,
+        );
+      } catch {
+        loc = null;
       }
+      if (!loc) {
+        try {
+          loc = await Location.getLastKnownPositionAsync();
+        } catch {
+          loc = null;
+        }
+      }
+      if (!loc) {
+        Alert.alert(
+          "Ubicacion no disponible",
+          "No pudimos obtener tu posicion. Activa el GPS del telefono e intentalo de nuevo.",
+        );
+        return;
+      }
+
+      let rev: Location.LocationGeocodedAddress[] = [];
+      try {
+        rev = await Location.reverseGeocodeAsync({
+          latitude: loc.coords.latitude,
+          longitude: loc.coords.longitude,
+        });
+      } catch {
+        rev = [];
+      }
+      const r = rev[0];
+
+      // Dirección: calle + número; si no hay calle, name o formattedAddress
+      let resolved = "";
+      if (r) {
+        const streetLine = r.street ? `${r.street} ${r.streetNumber || ""}`.trim() : "";
+        resolved = streetLine || r.name?.trim() || r.formattedAddress?.trim() || "";
+      }
+      if (resolved) setAddress(resolved);
+
+      // Ciudad solo si está en CITIES; barrio solo si está en la lista de esa ciudad
+      const detectedCity = matchCity([r?.city, r?.subregion]);
+      const cityForBarrio = detectedCity ?? city;
+      const detectedBarrio = matchNeighborhood(cityForBarrio, [r?.district, r?.subregion, r?.city]);
+      if (detectedCity && detectedCity !== city) {
+        setCity(detectedCity);
+        // El barrio anterior era de otra ciudad
+        setNeighborhood(detectedBarrio ?? "");
+      } else if (detectedBarrio) {
+        setNeighborhood(detectedBarrio);
+      }
+
+      const lines = [
+        resolved
+          ? `Direccion: ${resolved}`
+          : "No pudimos detectar la direccion. Escribela manualmente.",
+        detectedCity
+          ? `Ciudad: ${detectedCity}`
+          : r?.city
+            ? `Ciudad: "${r.city}" no esta en la lista; eligela manualmente.`
+            : "Ciudad: no detectada; eligela de la lista.",
+        detectedBarrio
+          ? `Barrio: ${detectedBarrio}`
+          : "Barrio: no reconocido; eligelo de la lista.",
+      ];
+      Alert.alert(resolved ? "Ubicacion detectada" : "Direccion no detectada", lines.join("\n"));
     } catch {
       Alert.alert("Error", "No se pudo obtener la ubicacion");
     } finally {
