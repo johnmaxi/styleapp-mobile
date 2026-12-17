@@ -267,9 +267,6 @@ export default function BarberActive() {
           Alert.alert("Permiso requerido", "Activa la ubicación en Ajustes.");
         return;
       }
-      await Location.requestBackgroundPermissionsAsync().catch((err) =>
-        console.log("Background location permission error:", err?.message),
-      );
 
       // Si quedó seguimiento de otro servicio, cerrarlo antes de abrir uno nuevo
       if (trackingSub) {
