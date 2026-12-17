@@ -2,6 +2,7 @@
 import api from "@/api";
 import { useAuth } from "@/context/AuthContext";
 import { getPalette } from "@/utils/palette";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -31,6 +32,23 @@ type HaircutAnalysis = {
   avoid: string[];
   general_advice: string;
 };
+
+// ── Consentimiento para enviar la foto a la IA ─────────────────────────────
+const AI_CONSENT_KEY = "ai_photo_consent_v1";
+
+// Resuelve true solo si el usuario toca "Acepto"; cerrar el aviso cuenta como cancelar
+const askAiConsent = (): Promise<boolean> =>
+  new Promise((resolve) => {
+    Alert.alert(
+      "Análisis con IA",
+      "Tu foto se enviará a proveedores de inteligencia artificial (Google Gemini, OpenRouter y Anthropic) solo para analizar tu rostro y sugerirte cortes. StyleApp no guarda esta foto. ¿Deseas continuar?",
+      [
+        { text: "Cancelar", style: "cancel", onPress: () => resolve(false) },
+        { text: "Acepto", onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
 
 // ── Colores por score ──────────────────────────────────────────────────────
 const scoreColorFor = (score: number, primary: string) => {
@@ -122,6 +140,20 @@ export default function HaircutAI() {
       Alert.alert("Foto requerida", "Primero selecciona o toma una foto.");
       return;
     }
+
+    // Pedir consentimiento la primera vez; sin aceptación no se envía nada
+    let consented = false;
+    try {
+      consented = (await AsyncStorage.getItem(AI_CONSENT_KEY)) === "true";
+    } catch {}
+    if (!consented) {
+      const accepted = await askAiConsent();
+      if (!accepted) return;
+      try {
+        await AsyncStorage.setItem(AI_CONSENT_KEY, "true");
+      } catch {}
+    }
+
     setAnalyzing(true);
     setAnalysis(null);
     try {
