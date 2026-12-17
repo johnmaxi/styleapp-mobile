@@ -352,7 +352,16 @@ export default function ClientStatus() {
       Alert.alert("Oferta aceptada", "El profesional fue asignado.");
       await loadStatus();
     } catch (err: any) {
-      Alert.alert("Error", err?.response?.data?.error || "No se pudo aceptar");
+      if (err?.response?.status === 409) {
+        // Oferta rechazada, ya aceptada o de un profesional eliminado
+        Alert.alert(
+          "Oferta no disponible",
+          err?.response?.data?.error || "Esta oferta ya no está disponible",
+        );
+        await loadStatus();
+      } else {
+        Alert.alert("Error", err?.response?.data?.error || "No se pudo aceptar");
+      }
     } finally {
       setActingBidId(null);
     }
