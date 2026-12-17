@@ -129,11 +129,14 @@ export default function ProfileScreen() {
       SecureStore.deleteItemAsync("styleapp_profile_defaults"),
       AsyncStorage.removeItem("token"),
     ]);
-    await logout();
+    try {
+      await logout();
+    } catch {}
 
     setShowDelete(false);
     deletingRef.current = false;
     setDeleting(false);
+    // Igual que el cierre de sesión de client/home y barber/home.
     // Sin historial (layouts con <Slot />): replace deja login como única pantalla
     router.replace("/login");
     Alert.alert("Tu cuenta fue eliminada", aviso ?? undefined);
