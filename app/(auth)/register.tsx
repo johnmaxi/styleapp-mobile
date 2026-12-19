@@ -724,7 +724,7 @@ Los documentos adjuntos son usados unicamente para validar identidad y formacion
 Para profesionales, autorizas la consulta de antecedentes penales y de policia como parte del proceso de validacion.
 
 12. CONTACTO
-Soporte: johnarelop10@gmail.com`}
+Soporte: soporte.styleapp@gmail.com`}
               </Text>
             </ScrollView>
             <TouchableOpacity
